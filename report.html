@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Full write-up: evaluating ink-base hydro-resistance and chemical stability. CASPA Science Fair 2026, by Ashley Xie.">
+<meta name="color-scheme" content="light dark">
+<title>Assessing Sustainable Smart Inks — Ashley Xie, CASPA 2026</title>
+
+<style>
+  /* ============================================================
+     TOKENS
+     ============================================================ */
+  :root {
+    /* neutrals — cool paper, faint green-blue bias */
+    --paper:      #f5f7f6;
+    --paper-2:    #ffffff;
+    --paper-3:    #eceff0;
+    --rule:       #d5dbdb;
+    --rule-soft:  #e4e9e9;
+    --text:       #12191c;
+    --text-2:     #46545a;
+    --text-3:     #6d7b81;
+
+    /* accent — water */
+    --hydro:      #0d7c8c;
+    --hydro-deep: #075762;
+    --hydro-wash: #e2eff0;
+
+    /* specimen series */
+    --s-permanent: #12191c;
+    --s-oil:       #12191c;
+    --s-gel:       #12191c;
+    --s-thermal:   #12191c;
+    --s-graphite:  #12191c;
+
+    /* semantic */
+    --good:    #2f6d4f;
+    --shadow:  0 1px 2px rgba(18,25,28,.05), 0 8px 24px -16px rgba(18,25,28,.28);
+
+    --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --measure: 68ch;
+    --step: clamp(2.25rem, 5vw, 3.75rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:      #0b1114;
+      --paper-2:    #121a1e;
+      --paper-3:    #182226;
+      --rule:       #2a373c;
+      --rule-soft:  #202c31;
+      --text:       #e8eeed;
+      --text-2:     #a8b6b9;
+      --text-3:     #7d8d92;
+
+      --hydro:      #4bb8c6;
+      --hydro-deep: #8fd6e0;
+      --hydro-wash: #10292e;
+
+      --s-permanent: #dfe8e6;
+      --s-oil:       #dfe8e6;
+      --s-gel:       #dfe8e6;
+      --s-thermal:   #dfe8e6;
+      --s-graphite:  #dfe8e6;
+
+      --good: #63b083;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -20px rgba(0,0,0,.9);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper:#f5f7f6; --paper-2:#ffffff; --paper-3:#eceff0;
+    --rule:#d5dbdb; --rule-soft:#e4e9e9;
+    --text:#12191c; --text-2:#46545a; --text-3:#6d7b81;
+    --hydro:#0d7c8c; --hydro-deep:#075762; --hydro-wash:#e2eff0;
+    --s-permanent:#12191c; --s-oil:#12191c; --s-gel:#12191c;
+    --s-thermal:#12191c; --s-graphite:#12191c;
+    --good:#2f6d4f;
+    --shadow: 0 1px 2px rgba(18,25,28,.05), 0 8px 24px -16px rgba(18,25,28,.28);
+  }
+  :root[data-theme="dark"] {
+    --paper:#0b1114; --paper-2:#121a1e; --paper-3:#182226;
+    --rule:#2a373c; --rule-soft:#202c31;
+    --text:#e8eeed; --text-2:#a8b6b9; --text-3:#7d8d92;
+    --hydro:#4bb8c6; --hydro-deep:#8fd6e0; --hydro-wash:#10292e;
+    --s-permanent:#dfe8e6; --s-oil:#dfe8e6; --s-gel:#dfe8e6;
+    --s-thermal:#dfe8e6; --s-graphite:#dfe8e6;
+    --good:#63b083;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -20px rgba(0,0,0,.9);
+  }
+
+  /* ============================================================
+     BASE
+     ============================================================ */
+  * { box-sizing: border-box; }
+
+  .doc {
+    background: var(--paper);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .doc :focus-visible {
+    outline: 2px solid var(--hydro);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .doc p { margin: 0; max-width: var(--measure); }
+  .doc h1, .doc h2, .doc h3, .doc h4 { margin: 0; text-wrap: balance; }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: .688rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* ============================================================
+     SHELL
+     ============================================================ */
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem) 6rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  @media (min-width: 1040px) {
+    .shell {
+      grid-template-columns: 186px minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .masthead { grid-column: 1 / -1; }
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .masthead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    align-items: baseline;
+    padding-bottom: 1.75rem;
+  }
+  .masthead__meta .sep { color: var(--rule); }
+
+  .masthead h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -.022em;
+    max-width: 15ch;
+  }
+  .masthead h1 em {
+    font-style: italic;
+    color: var(--hydro);
+  }
+  .masthead__sub {
+    font-family: var(--font-display);
+    font-size: clamp(1.0625rem, 1.7vw, 1.3125rem);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 52ch;
+    padding-top: 1.5rem;
+  }
+  .masthead__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .625rem 1rem;
+    padding-top: 2rem;
+  }
+  .masthead__byline .name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: .01em;
+  }
+
+  /* ---------- hero specimen strip ---------- */
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(.5rem, 1.5vw, 1.125rem);
+    padding-top: clamp(2.25rem, 5vw, 3.25rem);
+  }
+  /* Below 620px the five specimens stay side by side and the strip scrolls,
+     so the bleed comparison — the whole point of the figure — survives. */
+  @media (max-width: 620px) {
+    .strip {
+      grid-template-columns: repeat(5, minmax(104px, 1fr));
+      overflow-x: auto;
+      padding-bottom: .5rem;
+      scroll-snap-type: x proximity;
+      overscroll-behavior-x: contain;
+    }
+    .strip figure { scroll-snap-align: start; }
+  }
+  .strip figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .strip svg { display: block; width: 100%; height: auto; }
+  .strip figcaption {
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    line-height: 1.4;
+  }
+  .strip figcaption b {
+    display: block;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+
+  /* ---------- contents rail ---------- */
+  /* Below the two-column breakpoint the contents becomes a sticky scroller
+     at the top of the page rather than vanishing. */
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    min-width: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    margin: 0 calc(-1 * clamp(1.25rem, 4vw, 3rem)) 2.25rem;
+    padding: .3125rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .rail__title { display: none; }
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 1.125rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    counter-reset: toc;
+  }
+  .rail ol::-webkit-scrollbar { display: none; }
+  .rail a {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: .375rem;
+    padding: .5rem 0;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: .8125rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .rail a[aria-current="true"] { border-bottom-color: var(--hydro); }
+
+  @media (min-width: 1040px) {
+    .rail {
+      position: sticky;
+      top: 2.5rem;
+      align-self: start;
+      max-height: calc(100vh - 5rem);
+      overflow-y: auto;
+      background: none;
+      border-bottom: none;
+      margin: 0;
+      padding: 0;
+    }
+    .rail__title {
+      display: block;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--rule-soft);
+      margin-bottom: .75rem;
+    }
+    .rail ol {
+      flex-direction: column;
+      gap: .0625rem;
+      overflow-x: visible;
+    }
+    .rail a {
+      grid-template-columns: 1.75rem 1fr;
+      gap: .25rem;
+      padding: .4375rem 0 .4375rem .625rem;
+      margin-left: -.625rem;
+      white-space: normal;
+      border-bottom: none;
+      border-left: 2px solid transparent;
+    }
+    .rail a[aria-current="true"] {
+      border-bottom-color: transparent;
+      border-left-color: var(--hydro);
+    }
+  }
+  .rail a::before {
+    counter-increment: toc;
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    color: var(--text-3);
+    letter-spacing: .04em;
+  }
+  .rail a:hover { color: var(--text); }
+  .rail a[aria-current="true"] { color: var(--text); font-weight: 600; }
+  .rail a[aria-current="true"]::before { color: var(--hydro); }
+
+  /* ---------- sections ---------- */
+  .body { min-width: 0; display: flex; flex-direction: column; gap: var(--step); }
+
+  /* clears the sticky contents bar; the bar is gone at the two-column breakpoint */
+  section { scroll-margin-top: 4.5rem; }
+  @media (min-width: 1040px) { section { scroll-margin-top: 2rem; } }
+  .sec__head {
+    display: flex;
+    align-items: baseline;
+    gap: .875rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sec__head h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.5rem, 2.8vw, 2.0625rem);
+    line-height: 1.15;
+    letter-spacing: -.014em;
+  }
+  .sec__head .label { flex: none; padding-top: .25rem; }
+
+  .prose { display: flex; flex-direction: column; gap: 1.125rem; }
+  .prose p { color: var(--text-2); }
+  .prose strong { color: var(--text); font-weight: 600; }
+
+  /* ---------- pull / callout ---------- */
+  .pull {
+    border-left: 2px solid var(--hydro);
+    padding: .125rem 0 .125rem 1.375rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.45;
+    color: var(--text);
+    max-width: 46ch;
+  }
+
+  /* ---------- background: three formulation cards ---------- */
+  .formulations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule-soft);
+    margin-top: 1.75rem;
+  }
+  .formulations article {
+    background: var(--paper);
+    padding: 1.375rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+  }
+  .formulations h3 {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -.005em;
+  }
+  .formulations p { font-size: .875rem; color: var(--text-2); line-height: 1.6; }
+  .formulations .swatch {
+    width: 2rem; height: .25rem; border-radius: 2px;
+  }
+
+  /* ---------- method: 3x3 grid motif + steps ---------- */
+  .method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 760px) {
+    .method { grid-template-columns: minmax(0, 1fr) 214px; gap: 2.5rem; }
+  }
+  .steps {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: .25rem 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .steps li:first-child { border-top: none; padding-top: 0; }
+  .steps .n {
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    color: var(--hydro);
+    letter-spacing: .06em;
+    padding-top: .25rem;
+  }
+  .steps h3 { font-size: .9375rem; font-weight: 600; }
+  .steps p { font-size: .875rem; color: var(--text-2); grid-column: 2; }
+
+  .gridfig { display: flex; flex-direction: column; gap: .75rem; }
+  .gridfig svg { width: 100%; height: auto; display: block; }
+  .gridfig figcaption { font-size: .75rem; color: var(--text-3); line-height: 1.5; }
+
+  /* ---------- specimens (tabs) ---------- */
+  /* Five specimens never divide evenly, so the last tab absorbs the remainder
+     rather than leaving a dead cell in the grid. */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule-soft);
+  }
+  .tabs .tab:last-child { grid-column: span 2; }
+  @media (min-width: 560px) {
+    .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 820px) {
+    .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tabs .tab:last-child { grid-column: auto; }
+  }
+  .tab {
+    appearance: none;
+    border: none;
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding: 1rem .9375rem 1.0625rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: .4375rem;
+    position: relative;
+    transition: background .16s ease;
+  }
+  .tab::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: var(--tone);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform .18s ease;
+  }
+  .tab:hover { background: var(--paper-3); }
+  .tab[aria-selected="true"] { background: var(--paper-2); }
+  .tab[aria-selected="true"]::after { transform: scaleY(1); }
+  .tab .tab__name {
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.005em;
+  }
+  .tab .tab__base {
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--tone);
+  }
+  .tab .tab__stat {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    color: var(--text);
+    padding-top: .125rem;
+  }
+  .tab .tab__stat small {
+    font-size: .625rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    display: block;
+    padding-top: .125rem;
+  }
+
+  .panel {
+    border: 1px solid var(--rule-soft);
+    border-top: none;
+    background: var(--paper-2);
+    padding: clamp(1.375rem, 3vw, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  @media (min-width: 720px) {
+    .panel { grid-template-columns: 148px minmax(0, 1fr); gap: 2rem; }
+  }
+  .panel__fig svg { width: 100%; height: auto; display: block; }
+  .panel__fig figcaption {
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding-top: .625rem;
+    line-height: 1.5;
+  }
+  .panel__body { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .panel__body h3 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .panel__tagline { color: var(--text-2); font-size: .9375rem; }
+  .panel ul {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: .5625rem;
+  }
+  .panel ul li {
+    display: grid;
+    grid-template-columns: .875rem 1fr;
+    gap: .625rem;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+  .panel ul li::before {
+    content: "";
+    width: .3125rem; height: .3125rem;
+    border-radius: 50%;
+    background: var(--tone);
+    margin-top: .625rem;
+  }
+  .panel__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule-soft);
+    margin-top: .25rem;
+  }
+  .panel__meta div {
+    background: var(--paper-2);
+    padding: .625rem .875rem .6875rem;
+    flex: 1 1 130px;
+    display: flex; flex-direction: column; gap: .1875rem;
+  }
+  .panel__meta dt {
+    font-family: var(--font-mono);
+    font-size: .5938rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .panel__meta dd {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: .4375rem;
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .25rem .5rem;
+    border: 1px solid var(--tone);
+    color: var(--tone);
+    border-radius: 2px;
+    align-self: flex-start;
+  }
+
+  /* ---------- charts ---------- */
+  .figblock {
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-2);
+    padding: clamp(1.25rem, 3vw, 1.875rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .figblock__head { display: flex; flex-direction: column; gap: .375rem; }
+  .figblock__head h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .figblock__note {
+    font-size: .75rem;
+    color: var(--text-3);
+    line-height: 1.55;
+    max-width: 62ch;
+  }
+
+  .bars { display: flex; flex-direction: column; gap: .875rem; }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
+  }
+  .bar__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .bar__name { font-size: .8125rem; font-weight: 600; }
+  .bar__name span {
+    font-weight: 400;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    letter-spacing: .06em;
+    padding-left: .5rem;
+  }
+  .bar__val {
+    font-family: var(--font-mono);
+    font-size: .9375rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--tone);
+    font-weight: 600;
+  }
+  .bar__track {
+    height: .625rem;
+    background: var(--paper-3);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .bar__fill {
+    height: 100%;
+    width: 0;
+    background: var(--tone);
+    border-radius: 1px;
+    transition: width 1.1s cubic-bezier(.2,.75,.25,1);
+  }
+  .bar__fill.is-hatched {
+    background: repeating-linear-gradient(135deg, var(--tone) 0 3px, transparent 3px 7px);
+    border: 1px solid var(--tone);
+  }
+  .bar__scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    color: var(--text-3);
+    letter-spacing: .06em;
+    border-top: 1px solid var(--rule-soft);
+    padding-top: .4375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quad svg { width: 100%; height: auto; display: block; }
+
+  /* ---------- table ---------- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule-soft); }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 620px;
+    font-size: .8438rem;
+    background: var(--paper-2);
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 .875rem;
+    font-size: .75rem;
+    color: var(--text-3);
+  }
+  th, td {
+    text-align: left;
+    padding: .75rem .9375rem;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+  }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 400;
+    background: var(--paper-3);
+    white-space: nowrap;
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  tbody th::before {
+    content: "";
+    display: inline-block;
+    width: .3125rem; height: .3125rem;
+    border-radius: 50%;
+    background: var(--tone);
+    margin-right: .5rem;
+    vertical-align: middle;
+  }
+  td { color: var(--text-2); }
+  td.num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+  }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+
+  /* ---------- applications ---------- */
+  .apps { display: flex; flex-direction: column; }
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .625rem;
+    padding: 1.625rem 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  @media (min-width: 700px) {
+    .app { grid-template-columns: 190px minmax(0, 1fr); gap: 2rem; }
+  }
+  .app:first-child { border-top: none; padding-top: .25rem; }
+  .app h3 {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .app__from {
+    font-family: var(--font-mono);
+    font-size: .625rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--tone);
+    padding-top: .375rem;
+    display: block;
+  }
+  .app p { font-size: .9375rem; color: var(--text-2); }
+
+  /* ---------- conclusion ---------- */
+  .verdict {
+    background: var(--hydro-wash);
+    border: 1px solid color-mix(in srgb, var(--hydro) 26%, transparent);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .verdict h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -.01em;
+    max-width: 30ch;
+  }
+  .verdict p { font-size: .9375rem; color: var(--text-2); }
+  .verdict .label { color: var(--hydro-deep); }
+
+  .colophon {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 2rem;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .colophon p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--text-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doc *, .doc *::before, .doc *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  .reveal { opacity: 0; transform: translateY(10px); }
+  .reveal.in { opacity: 1; transform: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.3,1); }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+</style>
+
+</head>
+<body>
+<div class="doc">
+  <div class="shell">
+
+    <header class="masthead">
+      <div class="masthead__meta label">
+        <span>CASPA Science Fair</span>
+        <span class="sep">/</span>
+        <span>2026</span>
+        <span class="sep">/</span>
+        <span>Materials &amp; Chemistry</span>
+      </div>
+
+      <h1>Assessing Sustainable <em>Smart Inks</em></h1>
+
+      <p class="masthead__sub">
+        Evaluating ink-base hydro-resistance and chemical stability for application
+        in eco-friendly and smart technologies.
+      </p>
+
+      <div class="masthead__byline">
+        <span class="name">Ashley Xie</span>
+        <span class="label">Five marking mediums &middot; Controlled water exposure &middot; Friction analysis</span>
+      </div>
+
+      <div class="strip" id="strip" aria-label="Specimen bleed profiles at a glance"></div>
+    </header>
+
+    <nav class="rail" aria-label="Contents">
+      <div class="rail__title label">Contents</div>
+      <ol id="toc"></ol>
+    </nav>
+
+    <main class="body">
+
+      <!-- ===================== OBJECTIVE ===================== -->
+      <section id="objective">
+        <div class="sec__head">
+          <span class="label">01</span>
+          <h2>The scientific objective</h2>
+        </div>
+        <div class="prose">
+          <p class="pull">
+            Water is one of the largest natural hazards to any physical record — and the
+            point at which a paper-based sensor either survives the field or fails silently.
+          </p>
+          <p>
+            As green technologies advance, sustainable materials, paper-based microfluidics,
+            bio-sensors, and eco-friendly smart packaging all depend on reliable physical
+            recording mediums and printed circuits or indicators. Water exposure remains one
+            of the largest environmental threats to accurate data display, archival
+            documentation, and paper-based smart sensors.
+          </p>
+          <p>
+            This experiment tests <strong>five different ink bases</strong> against controlled
+            water exposure and mechanical friction, with two goals: identify which formulations
+            survive wet environments, and identify which formulations
+            <strong>fail usefully</strong> — reacting predictably enough to be repurposed as
+            low-cost indicators for smart science and green technology.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== HYPOTHESIS ===================== -->
+      <section id="hypothesis">
+        <div class="sec__head">
+          <span class="label">02</span>
+          <h2>Hypothesis</h2>
+        </div>
+        <div class="prose">
+          <p>
+            It was hypothesized that <strong>permanent marker ink</strong> (alcohol/solvent-based)
+            would demonstrate superior water resistance and structural stability compared to all
+            other tested mediums, whereas <strong>gel-based inks</strong> — specifically
+            thermo-sensitive formulas — would exhibit the highest degree of water solubility
+            and smearing.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== BACKGROUND ===================== -->
+      <section id="background">
+        <div class="sec__head">
+          <span class="label">03</span>
+          <h2>Ink formulation background</h2>
+        </div>
+        <div class="prose">
+          <p>
+            The five mediums were chosen to span three fundamentally different chemistries.
+            How each carries pigment determines how it meets water.
+          </p>
+        </div>
+        <div class="formulations">
+          <article>
+            <div class="swatch" style="background: var(--s-oil)"></div>
+            <h3>Oil &amp; gel bases</h3>
+            <p>
+              Oil-based inks use organic solvents for smooth flow, while gel inks use
+              water-based suspensions with high pigment vibrance.
+            </p>
+          </article>
+          <article>
+            <div class="swatch" style="background: var(--s-thermal)"></div>
+            <h3>Thermal sensitivity</h3>
+            <p>
+              Formulated with micro-encapsulated leuco dyes that react to heat and
+              friction — essential for modern erasable technology.
+            </p>
+          </article>
+          <article>
+            <div class="swatch" style="background: var(--s-permanent)"></div>
+            <h3>Permanent dyes</h3>
+            <p>
+              Alcohol-based solvents designed to bind permanently to porous fibers,
+              engineered for long-term data archival.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== METHOD ===================== -->
+      <section id="method">
+        <div class="sec__head">
+          <span class="label">04</span>
+          <h2>The investigation</h2>
+        </div>
+        <div class="method">
+          <ol class="steps">
+            <li>
+              <span class="n">01</span>
+              <h3>Grid preparation</h3>
+              <p>3&times;3 grid layouts established on Kokuyo paper, one marking medium per cell.</p>
+            </li>
+            <li>
+              <span class="n">02</span>
+              <h3>Hydration</h3>
+              <p>A consistent volume of water applied to every sample under identical conditions.</p>
+            </li>
+            <li>
+              <span class="n">03</span>
+              <h3>Friction</h3>
+              <p>Mechanical smear testing under stress, to separate chemical failure from physical failure.</p>
+            </li>
+            <li>
+              <span class="n">04</span>
+              <h3>Analysis</h3>
+              <p>Post-drying evaluation of opacity, colour change, dye migration, drying pattern, and paper tearage.</p>
+            </li>
+          </ol>
+          <figure class="gridfig">
+            <svg viewBox="0 0 200 200" role="img" aria-label="Diagram of the three by three sample grid used on Kokuyo paper">
+              <rect x="1" y="1" width="198" height="198" fill="none" stroke="var(--rule)" stroke-width="1"/>
+              <g stroke="var(--rule-soft)" stroke-width="1">
+                <line x1="67" y1="1" x2="67" y2="199"/>
+                <line x1="133" y1="1" x2="133" y2="199"/>
+                <line x1="1" y1="67" x2="199" y2="67"/>
+                <line x1="1" y1="133" x2="199" y2="133"/>
+              </g>
+              <g id="gridmarks"></g>
+            </svg>
+            <figcaption>
+              Each cell receives one medium, one water application, and one friction pass —
+              nine observations per plate.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ===================== SPECIMENS ===================== -->
+      <section id="specimens">
+        <div class="sec__head">
+          <span class="label">05</span>
+          <h2>Specimen results</h2>
+        </div>
+        <div class="prose" style="padding-bottom:1.5rem">
+          <p>Select a medium to read its full observation record.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Marking mediums" id="tablist"></div>
+        <div id="panels"></div>
+      </section>
+
+      <!-- ===================== DATA ===================== -->
+      <section id="data">
+        <div class="sec__head">
+          <span class="label">06</span>
+          <h2>Comparative analysis</h2>
+        </div>
+
+        <div class="prose" style="padding-bottom:1.75rem">
+          <p>
+            Two failure modes turned out to be independent. A medium can be chemically
+            immovable in water and still destroy the paper it sits on — graphite is the
+            clearest example.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:1.5rem">
+
+          <div class="figblock">
+            <div class="figblock__head">
+              <h3>Hydro-sensitivity: smear percentage</h3>
+              <p class="figblock__note">
+                Proportion of the mark that migrated into the water on exposure. Lower is more
+                water-resistant. Graphite was recorded qualitatively — it showed the flattest
+                residual pattern of any medium but was not assigned a percentage.
+              </p>
+            </div>
+            <div class="bars" id="bars"></div>
+            <div class="bar__scale" aria-hidden="true">
+              <span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span>
+            </div>
+          </div>
+
+          <div class="figblock quad">
+            <div class="figblock__head">
+              <h3>Two axes of failure</h3>
+              <p class="figblock__note">
+                Chemical stability in water plotted against mechanical integrity under friction.
+                Positions are a qualitative mapping of the recorded observations, not measured
+                coordinates — they are included to show that the two failure modes do not track
+                each other.
+              </p>
+            </div>
+            <div id="quad"></div>
+          </div>
+
+          <div class="figblock">
+            <div class="figblock__head">
+              <h3>Full observation table</h3>
+            </div>
+            <div class="tablewrap">
+              <table id="datatable">
+                <thead>
+                  <tr>
+                    <th scope="col">Medium</th>
+                    <th scope="col">Smear</th>
+                    <th scope="col">Colour retention</th>
+                    <th scope="col">Drying pattern</th>
+                    <th scope="col">Paper integrity</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================== FINDINGS ===================== -->
+      <section id="findings">
+        <div class="sec__head">
+          <span class="label">07</span>
+          <h2>Notable findings</h2>
+        </div>
+        <div class="prose">
+          <p class="pull">
+            The pigment in the Uni Jetstream stayed intact — but the solvent reacted with
+            water and leached a strong yellow dye that tinted the back of the paper.
+          </p>
+          <p>
+            This <strong>yellow leaching phenomenon</strong> was the study's most unexpected
+            result. It was not a failure of the mark; the writing remained fully legible and
+            high in opacity. It was a failure of containment: a component of the ink base
+            travelled where the pigment did not, producing a distinctive &ldquo;U&rdquo;
+            drying pattern and visible tinting on the reverse side of the sheet.
+          </p>
+          <p>
+            The second finding is the split between chemical and mechanical failure.
+            <strong>Graphite</strong> barely interacted with water at all, yet suffered the
+            largest paper tearage of any medium under friction — chemically stable, mechanically
+            weak. Thermal-sensitive gel failed on both counts, smearing 80% into the water and
+            tearing the paper under the same friction pass.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== APPLICATIONS ===================== -->
+      <section id="applications">
+        <div class="sec__head">
+          <span class="label">08</span>
+          <h2>Green tech &amp; smart applications</h2>
+        </div>
+        <div class="prose" style="padding-bottom:1.75rem">
+          <p class="pull">Failures in durability are opportunities for innovation.</p>
+        </div>
+        <div class="apps">
+          <article class="app" style="--tone: var(--s-thermal)">
+            <div>
+              <h3>Smart indicator technology</h3>
+              <span class="app__from">From thermal gel &middot; 80% smear</span>
+            </div>
+            <p>
+              The high water sensitivity and streaky migration of thermo-sensitive inks present
+              an opportunity for designing low-cost, eco-friendly moisture sensors or disposable
+              leak-detection indicators in green packaging — detecting leaks or humidity breaches
+              without any electronics.
+            </p>
+          </article>
+          <article class="app" style="--tone: var(--s-oil)">
+            <div>
+              <h3>Sustainable material design</h3>
+              <span class="app__from">From oil-based &middot; dye leaching</span>
+            </div>
+            <p>
+              The unexpected chemical tinting observed in oil-based inks highlights the necessity
+              of non-toxic, non-leaching dye formulations when designing biodegradable or
+              recyclable smart-paper substrates — and suggests a controlled version of the same
+              behaviour could serve as a non-toxic leaching indicator.
+            </p>
+          </article>
+          <article class="app" style="--tone: var(--s-permanent)">
+            <div>
+              <h3>Resilient field data logging</h3>
+              <span class="app__from">From permanent marker &middot; 0% smear</span>
+            </div>
+            <p>
+              For outdoor, agricultural, or environmental monitoring where paper-based sensors
+              are used without plastic lamination, solvent-based permanent markers provide the
+              reliability required to prevent data loss due to environmental moisture.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== CONCLUSION ===================== -->
+      <section id="conclusion">
+        <div class="sec__head">
+          <span class="label">09</span>
+          <h2>Conclusion</h2>
+        </div>
+        <div class="verdict">
+          <span class="label">Hypothesis supported</span>
+          <h3>
+            Permanent alcohol-based ink proved the most resilient medium for wet environments;
+            thermo-sensitive ink proved the least suitable.
+          </h3>
+          <p>
+            But resilience was not the only useful result. Every medium that failed did so in a
+            characteristic, repeatable way — a measurable smear fraction, a specific drying
+            geometry, a particular dye migration. That repeatability is what turns a durability
+            weakness into a sensing mechanism, and it is where the study points next: designing
+            a paper indicator around thermal-gel solubility, and quantifying the oil-base
+            leaching threshold.
+          </p>
+        </div>
+
+        <div class="colophon" style="margin-top:2.5rem">
+          <p>Exploring the intersection of ink chemistry &amp; smart technology.</p>
+          <span class="label">Ashley Xie &middot; CASPA Science Fair 2026</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SPECIMENS = [
+    {
+      id: "permanent",
+      name: "Sharpie Ultrafine",
+      base: "Permanent marker",
+      chem: "Alcohol / solvent dye",
+      tone: "--s-permanent",
+      smear: 0,
+      smearText: "0%",
+      smearQual: false,
+      colour: "100% — no change",
+      pattern: "Parenthesis",
+      paper: "Intact",
+      flag: "Champion performance",
+      tagline: "Superior structural bond. The only medium that registered no change of any kind.",
+      notes: [
+        "0% smearage under direct water exposure.",
+        "Zero difference in opacity or colour range post-drying.",
+        "Unique “vague parenthesis” drying pattern noted at the mark edge.",
+        "Ideal for long-term field data logging and unlaminated paper sensors."
+      ],
+      x: 4.75, y: 4.55
+    },
+    {
+      id: "oil",
+      name: "Uni Jetstream 0.5",
+      base: "Oil-based ink",
+      chem: "Organic solvent carrier",
+      tone: "--s-oil",
+      smear: 5,
+      smearText: "5%",
+      smearQual: false,
+      colour: "High opacity, no fading — yellow dye leaching",
+      pattern: "“U” pattern",
+      paper: "Intact",
+      flag: "Unexpected result",
+      tagline: "The pigment held. The solvent did not — a strong yellow dye leached into the surrounding wet paper.",
+      notes: [
+        "Retained high opacity with no fading of the written mark.",
+        "Solvent reacted with water to leach a distinct yellow stain into surrounding paper.",
+        "Tinting visible on the reverse side of the sheet.",
+        "Suggests chemical instability usable as a non-toxic leaching indicator in smart packaging."
+      ],
+      x: 3.85, y: 4.05
+    },
+    {
+      id: "gel",
+      name: "Zebra Sarasa 0.5",
+      base: "Standard gel pen",
+      chem: "Water-based pigment suspension",
+      tone: "--s-gel",
+      smear: 35,
+      smearText: "35%",
+      smearQual: false,
+      colour: "Slight grey fade",
+      pattern: "Irregular",
+      paper: "Intact",
+      flag: "Moderate solubility",
+      tagline: "Mild water solubility. Legible after exposure, but visibly degraded.",
+      notes: [
+        "Smeared slightly into the water with a grey fade.",
+        "Maintained moderate legibility throughout exposure.",
+        "Irregular drying pattern with no consistent geometry.",
+        "Serves as the baseline for everyday moisture resistance."
+      ],
+      x: 2.6, y: 3.2
+    },
+    {
+      id: "thermal",
+      name: "Pilot FriXion 0.7 Ball",
+      base: "Thermal-sensitive gel",
+      chem: "Micro-encapsulated leuco dye",
+      tone: "--s-thermal",
+      smear: 80,
+      smearText: "80%",
+      smearQual: false,
+      colour: "Extreme opacity loss",
+      pattern: "Line / streak pattern",
+      paper: "Minor tearing",
+      flag: "Highest reactivity",
+      tagline: "The least durable medium tested — and, for that reason, the most promising sensing substrate.",
+      notes: [
+        "80% of the ink smeared rapidly into the water in a streaky pattern.",
+        "Highest water solubility of all five mediums.",
+        "Extreme opacity loss; legibility effectively destroyed.",
+        "Minor paper tearing observed under the friction pass."
+      ],
+      x: 0.8, y: 1.8
+    },
+    {
+      id: "graphite",
+      name: "Tombow Mono 0.5 HB",
+      base: "Graphite",
+      chem: "Mechanical carbon deposit",
+      tone: "--s-graphite",
+      smear: 8,
+      smearText: "Minimal",
+      smearQual: true,
+      colour: "No dye migration",
+      pattern: "Flattest residual",
+      paper: "Large tearage",
+      flag: "Mechanically weak",
+      tagline: "Chemically stable, mechanically fragile — it survives the water and damages the paper.",
+      notes: [
+        "Minimal water interaction; the flattest residual pattern of any medium.",
+        "No dye component, so no colour migration was possible.",
+        "Localised mechanical friction caused the largest paper tearage recorded.",
+        "Failure mode is physical rather than chemical."
+      ],
+      x: 4.6, y: 1.4
+    }
+  ];
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "style") n.setAttribute("style", attrs[k]);
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+
+  /* ---------- specimen bleed graphic ----------
+     A solid stroke with a feathered plume beneath it, sized by smear fraction. */
+  function bleedSVG(sp, w, h) {
+    var frac = Math.min(sp.smear, 80) / 80;
+    var uid = "bl-" + sp.id + "-" + w;
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 120 96");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label",
+      sp.name + ": " + sp.smearText + " of the mark migrated into the water.");
+
+    svg.innerHTML =
+      '<defs>' +
+        '<filter id="' + uid + '-f" x="-30%" y="-20%" width="160%" height="160%">' +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.045 0.11" numOctaves="3" seed="' + (sp.id.length * 7) + '" result="n"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + (6 + frac * 16) + '" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+        '<linearGradient id="' + uid + '-g" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="var(' + sp.tone + ')" stop-opacity="0.55"/>' +
+          '<stop offset="0.55" stop-color="var(' + sp.tone + ')" stop-opacity="0.22"/>' +
+          '<stop offset="1" stop-color="var(' + sp.tone + ')" stop-opacity="0"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      /* paper cell */
+      '<rect x="0.5" y="0.5" width="119" height="95" fill="var(--paper-3)" stroke="var(--rule-soft)"/>' +
+      /* water line */
+      '<line x1="8" y1="34" x2="112" y2="34" stroke="var(--rule)" stroke-width="1" stroke-dasharray="2 3"/>' +
+      /* bleed plume */
+      (frac > 0.001
+        ? '<g class="plume" filter="url(#' + uid + '-f)" style="transform-origin:60px 34px">' +
+            '<rect x="24" y="34" width="72" height="' + (6 + frac * 52) + '" fill="url(#' + uid + '-g)"/>' +
+          '</g>'
+        : '') +
+      /* the mark itself */
+      '<rect x="24" y="26" width="72" height="7" rx="1" fill="var(' + sp.tone + ')"/>' +
+      /* residual reference tick */
+      '<rect x="24" y="88" width="' + (72 * frac) + '" height="2" fill="var(' + sp.tone + ')" opacity="0.35"/>';
+
+    return svg;
+  }
+
+  /* ---------- hero strip ---------- */
+  var strip = document.getElementById("strip");
+  SPECIMENS.forEach(function (sp, i) {
+    var fig = el("figure", { style: "--tone: var(" + sp.tone + ")" });
+    fig.appendChild(bleedSVG(sp, 120, 96));
+    var cap = el("figcaption");
+    cap.appendChild(el("b", { text: sp.base }));
+    cap.appendChild(document.createTextNode(sp.smearText + " smear"));
+    fig.appendChild(cap);
+    fig.classList.add("reveal");
+    fig.style.transitionDelay = (i * 70) + "ms";
+    strip.appendChild(fig);
+  });
+
+  /* ---------- 3x3 grid marks ---------- */
+  (function () {
+    var g = document.getElementById("gridmarks");
+    if (!g) return;
+    var cx = [34, 100, 166], cy = [34, 100, 166];
+    var order = [0, 1, 2, 3, 4, 0, 1, 2, 3];
+    var out = "";
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        var sp = SPECIMENS[order[r * 3 + c]];
+        out += '<rect x="' + (cx[c] - 18) + '" y="' + (cy[r] - 2) + '" width="36" height="4" rx="1" fill="var(' + sp.tone + ')" opacity="0.9"/>';
+        out += '<circle cx="' + cx[c] + '" cy="' + cy[r] + '" r="15" fill="none" stroke="var(--hydro)" stroke-width="1" opacity="0.25"/>';
+      }
+    }
+    g.innerHTML = out;
+  })();
+
+  /* ---------- specimen tabs ---------- */
+  var tablist = document.getElementById("tablist");
+  var panels = document.getElementById("panels");
+
+  SPECIMENS.forEach(function (sp, i) {
+    var btn = el("button", {
+      class: "tab",
+      role: "tab",
+      id: "tab-" + sp.id,
+      "aria-controls": "panel-" + sp.id,
+      "aria-selected": i === 0 ? "true" : "false",
+      tabindex: i === 0 ? "0" : "-1",
+      type: "button",
+      style: "--tone: var(" + sp.tone + ")"
+    });
+    btn.appendChild(el("span", { class: "tab__base", text: sp.base }));
+    btn.appendChild(el("span", { class: "tab__name", text: sp.name }));
+    var stat = el("span", { class: "tab__stat", text: sp.smearText });
+    stat.appendChild(el("small", { text: "smear" }));
+    btn.appendChild(stat);
+    tablist.appendChild(btn);
+
+    var panel = el("div", {
+      class: "panel",
+      role: "tabpanel",
+      id: "panel-" + sp.id,
+      "aria-labelledby": "tab-" + sp.id,
+      tabindex: "0",
+      style: "--tone: var(" + sp.tone + ")"
+    });
+    if (i !== 0) panel.hidden = true;
+
+    var fig = el("figure", { class: "panel__fig" });
+    fig.appendChild(bleedSVG(sp, 148, 118));
+    fig.appendChild(el("figcaption", { text: sp.pattern + " drying" }));
+    panel.appendChild(fig);
+
+    var body = el("div", { class: "panel__body" });
+    body.appendChild(el("span", { class: "flag", text: sp.flag }));
+    body.appendChild(el("h3", { text: sp.name }));
+    body.appendChild(el("p", { class: "panel__tagline", text: sp.tagline }));
+
+    var ul = el("ul");
+    sp.notes.forEach(function (n) { ul.appendChild(el("li", { text: n })); });
+    body.appendChild(ul);
+
+    var meta = el("dl", { class: "panel__meta" });
+    [
+      ["Chemistry", sp.chem],
+      ["Smear fraction", sp.smearText],
+      ["Colour retention", sp.colour],
+      ["Paper integrity", sp.paper]
+    ].forEach(function (pair) {
+      var d = el("div");
+      d.appendChild(el("dt", { text: pair[0] }));
+      d.appendChild(el("dd", { text: pair[1] }));
+      meta.appendChild(d);
+    });
+    body.appendChild(meta);
+
+    panel.appendChild(body);
+    panels.appendChild(panel);
+  });
+
+  var tabs = Array.prototype.slice.call(tablist.querySelectorAll(".tab"));
+
+  function select(idx, focus) {
+    tabs.forEach(function (t, i) {
+      var on = i === idx;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById("panel-" + SPECIMENS[i].id).hidden = !on;
+    });
+    if (focus) tabs[idx].focus();
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) {
+        e.preventDefault();
+        select((i + d + tabs.length) % tabs.length, true);
+      } else if (e.key === "Home") {
+        e.preventDefault(); select(0, true);
+      } else if (e.key === "End") {
+        e.preventDefault(); select(tabs.length - 1, true);
+      }
+    });
+  });
+
+  /* ---------- bar chart ---------- */
+  var barsWrap = document.getElementById("bars");
+  var byBar = SPECIMENS.slice().sort(function (a, b) { return b.smear - a.smear; });
+
+  byBar.forEach(function (sp) {
+    var row = el("div", { class: "bar", style: "--tone: var(" + sp.tone + ")" });
+    var top = el("div", { class: "bar__top" });
+    var name = el("div", { class: "bar__name", text: sp.base });
+    name.appendChild(el("span", { text: sp.name }));
+    top.appendChild(name);
+    top.appendChild(el("div", { class: "bar__val", text: sp.smearText }));
+    row.appendChild(top);
+
+    var track = el("div", {
+      class: "bar__track",
+      role: "img",
+      "aria-label": sp.base + ": " + sp.smearText + (sp.smearQual ? " (qualitative)" : "") + " smear"
+    });
+    var fill = el("div", { class: "bar__fill" + (sp.smearQual ? " is-hatched" : "") });
+    fill.dataset.w = sp.smear;
+    track.appendChild(fill);
+    row.appendChild(track);
+    barsWrap.appendChild(row);
+  });
+
+  /* ---------- quadrant plot ---------- */
+  (function () {
+    var host = document.getElementById("quad");
+    if (!host) return;
+    var W = 460, H = 340, P = { t: 22, r: 22, b: 46, l: 52 };
+    var iw = W - P.l - P.r, ih = H - P.t - P.b;
+    var sx = function (v) { return P.l + (v / 5) * iw; };
+    var sy = function (v) { return P.t + ih - (v / 5) * ih; };
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Scatter plot of chemical water resistance against mechanical paper integrity for all five mediums.">';
+    // quadrant wash
+    s += '<rect x="' + sx(2.5) + '" y="' + P.t + '" width="' + (sx(5) - sx(2.5)) + '" height="' + (sy(2.5) - P.t) + '" fill="var(--hydro)" opacity="0.06"/>';
+    // grid
+    for (var i = 0; i <= 5; i++) {
+      s += '<line x1="' + sx(i) + '" y1="' + P.t + '" x2="' + sx(i) + '" y2="' + (P.t + ih) + '" stroke="var(--rule-soft)" stroke-width="1"/>';
+      s += '<line x1="' + P.l + '" y1="' + sy(i) + '" x2="' + (P.l + iw) + '" y2="' + sy(i) + '" stroke="var(--rule-soft)" stroke-width="1"/>';
+    }
+    // axes
+    s += '<line x1="' + P.l + '" y1="' + (P.t + ih) + '" x2="' + (P.l + iw) + '" y2="' + (P.t + ih) + '" stroke="var(--rule)" stroke-width="1"/>';
+    s += '<line x1="' + P.l + '" y1="' + P.t + '" x2="' + P.l + '" y2="' + (P.t + ih) + '" stroke="var(--rule)" stroke-width="1"/>';
+    // quadrant label
+    s += '<text x="' + (sx(5) - 9) + '" y="' + (sy(2.5) - 10) + '" text-anchor="end" font-family="var(--font-mono)" font-size="9" letter-spacing="1.2" fill="var(--hydro)" opacity="0.9">FIELD-READY QUADRANT</text>';
+
+    // points
+    SPECIMENS.forEach(function (sp) {
+      var x = sx(sp.x), y = sy(sp.y);
+      s += '<circle cx="' + x + '" cy="' + y + '" r="15" fill="var(' + sp.tone + ')" opacity="0.13"/>';
+      s += '<circle cx="' + x + '" cy="' + y + '" r="5.5" fill="var(' + sp.tone + ')"/>';
+      var anchor = sp.x > 3.6 ? "end" : "start";
+      var dx = sp.x > 3.6 ? -22 : 22;
+      var dy = 4;
+      s += '<text x="' + (x + dx) + '" y="' + (y + dy) + '" text-anchor="' + anchor + '" font-family="var(--font-body)" font-size="11" font-weight="600" fill="var(--text)">' + sp.base + '</text>';
+    });
+
+    // axis titles
+    s += '<text x="' + (P.l + iw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1.3" fill="var(--text-3)">HYDRO-RESISTANCE (CHEMICAL) →</text>';
+    s += '<text transform="translate(15,' + (P.t + ih / 2) + ') rotate(-90)" text-anchor="middle" font-family="var(--font-mono)" font-size="9" letter-spacing="1.3" fill="var(--text-3)">PAPER INTEGRITY →</text>';
+    s += '</svg>';
+    host.innerHTML = s;
+  })();
+
+  /* ---------- data table ---------- */
+  (function () {
+    var tb = document.querySelector("#datatable tbody");
+    SPECIMENS.forEach(function (sp) {
+      var tr = el("tr", { style: "--tone: var(" + sp.tone + ")" });
+      var th = el("th", { scope: "row", text: sp.base });
+      tr.appendChild(th);
+      tr.appendChild(el("td", { class: "num", text: sp.smearText }));
+      tr.appendChild(el("td", { text: sp.colour }));
+      tr.appendChild(el("td", { text: sp.pattern }));
+      tr.appendChild(el("td", { text: sp.paper }));
+      tb.appendChild(tr);
+    });
+  })();
+
+  /* ---------- contents rail + scroll spy ---------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main section"));
+  var toc = document.getElementById("toc");
+  var links = {};
+  sections.forEach(function (sec) {
+    var title = sec.querySelector(".sec__head h2").textContent.trim();
+    var li = el("li");
+    var a = el("a", { href: "#" + sec.id, text: title });
+    li.appendChild(a);
+    toc.appendChild(li);
+    links[sec.id] = a;
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          for (var k in links) links[k].setAttribute("aria-current", "false");
+          links[e.target.id].setAttribute("aria-current", "true");
+        }
+      });
+    }, { rootMargin: "-10% 0px -70% 0px", threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+
+    /* reveal + bar animation */
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        reveal.unobserve(e.target);
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach(function (n) { reveal.observe(n); });
+
+    var barObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.querySelectorAll(".bar__fill").forEach(function (f, i) {
+          var w = Number(f.dataset.w) + "%";
+          if (reduce) { f.style.width = w; return; }
+          setTimeout(function () { f.style.width = w; }, 90 * i);
+        });
+        barObs.unobserve(e.target);
+      });
+    }, { threshold: 0.3 });
+    barObs.observe(barsWrap);
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("in"); });
+    document.querySelectorAll(".bar__fill").forEach(function (f) { f.style.width = f.dataset.w + "%"; });
+  }
+})();
+</script>
+</body>
+</html>
