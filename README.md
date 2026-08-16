@@ -5,6 +5,11 @@
 Evaluating ink-base hydro-resistance and chemical stability for application in
 eco-friendly and smart technologies.
 
+## Live online
+
+- **Deck** — https://squashxie.github.io/caspa-2026-smart-inks/
+- **Report** — https://squashxie.github.io/caspa-2026-smart-inks/report.html
+
 ## What's here
 
 | File | What it is |
